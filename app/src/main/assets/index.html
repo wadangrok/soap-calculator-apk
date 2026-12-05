@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مختبر الصابون الذكي وموسوعة المنظفات</title>
+  <style>
+    :root {
+      --bg: #f4f7f5;
+      --card: #ffffff;
+      --primary: #1b6b50;
+      --primary-dark: #124a37;
+      --accent: #d97706;
+      --text: #18221e;
+      --muted: #5c6b64;
+      --border: #d8e2dc;
+      --ok: #15803d;
+      --warn: #b45309;
+      --bad: #b91c1c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      padding-bottom: 76px;
+    }
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      padding: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+    }
+    header h1 { margin: 0 0 4px; font-size: 1.15rem; }
+    header p { margin: 0; font-size: 0.85rem; opacity: 0.9; }
+    .tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 10px 12px;
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 74px;
+      z-index: 15;
+    }
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: #f8faf9;
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    main { max-width: 920px; margin: 14px auto; padding: 0 12px; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+    }
+    .card h2, .card h3 { margin-top: 0; color: var(--primary-dark); }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .oil-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 10px; margin-top: 10px; }
+    .oil-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      background: #fafcfb;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .oil-item:hover { border-color: var(--primary); background: #eff7f3; }
+    .oil-item strong { display: block; font-size: 0.92rem; }
+    .oil-item small { color: var(--muted); font-size: 0.78rem; }
+    label { display: block; font-size: 0.88rem; font-weight: 600; margin-bottom: 4px; }
+    input[type="number"], input[type="text"], select {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      background: #fff;
+    }
+    .row { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
+    .btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.88rem;
+    }
+    .btn.secondary { background: #e6efe9; color: var(--primary-dark); }
+    .btn.danger { background: #fee2e2; color: var(--bad); }
+    .kpi-box {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+      margin: 12px 0;
+    }
+    .kpi {
+      background: #f3f8f5;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+    }
+    .kpi .val { font-size: 1.2rem; font-weight: 700; color: var(--primary-dark); }
+    .kpi .lbl { font-size: 0.78rem; color: var(--muted); }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-top: 6px;
+    }
+    .badge.ok { background: #dcfce7; color: var(--ok); }
+    .badge.warn { background: #fef3c7; color: var(--warn); }
+    .badge.bad { background: #fee2e2; color: var(--bad); }
+    .addon-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 8px; }
+    .addon-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+      background: #fcfdfd;
+    }
+    .type-group { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .type-btn {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .type-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { border: 1px solid var(--border); padding: 8px; text-align: right; }
+    th { background: #eef4f0; }
+    .step-card { border-right: 4px solid var(--primary); padding-right: 12px; margin-bottom: 12px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>مختبر الصابون الذكي وموسوعة المنظفات</h1>
+    <p>حاسبة تصبن، إضافات، سوائل ومعجون، استخلاص الجلسرين، ودليل بناء تطبيق أندرويد</p>
+  </header>
+
+  <nav class="tabs" id="navTabs">
+    <button class="tab-btn active" data-tab="calc">حاسبة الصابون</button>
+    <button class="tab-btn" data-tab="liquids">السوائل والمعجون</button>
+    <button class="tab-btn" data-tab="methods">طرق الصنع والجلسرين</button>
+    <button class="tab-btn" data-tab="safety">السلامة والبدائل</button>
+    <button class="tab-btn" data-tab="apk">تحويل إلى APK</button>
+  </nav>
+
+  <main>
+    <!-- 1. الحاسبة -->
+    <section class="panel active" id="tab-calc">
+      <div class="card">
+        <h2>نوع الصابون ونقاوة الصودا</h2>
+        <div class="type-group" id="soapTypeGroup">
+          <button type="button" class="type-btn active" data-type="bath" data-sf="5">صابون حمام (تخفيض 5%)</button>
+          <button type="button" class="type-btn" data-type="laundry" data-sf="0">غسل ملابس (تخفيض 0%)</button>
+          <button type="button" class="type-btn" data-type="dishes" data-sf="-2">غسل أواني (تخفيض -2%)</button>
+        </div>
+        <div class="grid-2">
+          <div>
+            <label>نقاوة الصودا الكاوية (NaOH)</label>
+            <select id="puritySelect" onchange="recalc()">
+              <option value="0.99" selected>99% (نقاء مرتفع)</option>
+              <option value="0.95">95% (سوق محلي)</option>
+              <option value="0.90">90% (أقل نقاءً)</option>
+            </select>
+          </div>
+          <div>
+            <label>نسبة الماء مقارنة بالصودا (مثال: 2.5)</label>
+            <input type="number" id="waterRatio" value="2.5" step="0.1" min="1.5" max="4" oninput="recalc()" />
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>اختر الزيوت أو الشحوم وأدخل أوزانها (بالجرام)</h3>
+        <input type="text" id="oilSearch" placeholder="ابحث عن زيت أو شحم (مثال: شحم، سمسم، جوز الهند، خروع)..." oninput="renderOilCatalog()" />
+        <div class="oil-grid" id="oilCatalog"></div>
+
+        <div id="selectedOilsContainer" style="margin-top: 14px;"></div>
+      </div>
+
+      <div class="card">
+        <h3>نتائج التصبن، الحرارة، والوقت (الطريقة النصف ساخنة)</h3>
+        <div class="kpi-box">
+          <div class="kpi"><div class="val" id="totalOilGrams">0 جم</div><div class="lbl">إجمالي الزيوت/الشحوم</div></div>
+          <div class="kpi"><div class="val" id="naohGrams">0.0 جم</div><div class="lbl">الصودا الكاوية (NaOH)</div></div>
+          <div class="kpi"><div class="val" id="waterGrams">0.0 جم</div><div class="lbl">الماء اللازم</div></div>
+          <div class="kpi"><div class="val" id="tempInfo">50–60°م</div><div class="lbl">حرارة التشغيل المثالية</div></div>
+          <div class="kpi"><div class="val" id="timeInfo">45–60 دقيقة</div><div class="lbl">زمن التسخين والنضج الأولي</div></div>
+        </div>
+        <div id="qualityReport"></div>
+      </div>
+
+      <div class="card">
+        <h3>الإضافات الاختيارية (حساب تلقائي بالجرام)</h3>
+        <div class="addon-list" id="addonsContainer"></div>
+      </div>
+
+      <div class="card">
+        <h3>حاسبة التكلفة والتسعير وسجل الدفعات</h3>
+        <div class="grid-2">
+          <div><label>متوسط سعر كيلو الزيت/الشحم</label><input type="number" id="oilPriceKg" value="1000" oninput="recalc()" /></div>
+          <div><label>سعر كيلو الصودا الكاوية</label><input type="number" id="naohPriceKg" value="1500" oninput="recalc()" /></div>
+          <div><label>تكلفة الإضافات والعطور للدفعة</label><input type="number" id="addonsCost" value="150" oninput="recalc()" /></div>
+          <div><label>هامش الربح المطلوب (%)</label><input type="number" id="profitMargin" value="35" oninput="recalc()" /></div>
+        </div>
+        <div class="kpi-box" id="costBox"></div>
+        <div class="row">
+          <input type="text" id="batchName" placeholder="اسم الدفعة (مثال: دفعة شحم وسمسم 1)" />
+          <button class="btn" onclick="saveBatch()">حفظ الدفعة وتتبع النضج</button>
+        </div>
+        <div id="batchesList" style="margin-top: 12px;"></div>
+      </div>
+    </section>
+
+    <!-- 2. السوائل والمعجون -->
+    <section class="panel" id="tab-liquids">
+      <div class="card">
+        <h2>حاسبة سائل غسيل الأطباق والمعجون (KOH)</h2>
+        <div class="grid-2">
+          <div>
+            <label>الكمية المطلوبة من سائل الأطباق (لتر)</label>
+            <input type="number" id="dishLiters" value="20" min="1" step="1" oninput="calcDishLiquid()" />
+          </div>
+          <div>
+            <label>مستوى التركيز</label>
+            <select id="dishLevel" onchange="calcDishLiquid()">
+              <option value="economy">اقتصادي</option>
+              <option value="standard" selected>تجاري متوازن</option>
+              <option value="super">سوبر مركز</option>
+            </select>
+          </div>
+        </div>
+        <div id="dishResult" style="margin-top: 10px;"></div>
+      </div>
+
+      <div class="card">
+        <h3>حاسبة صابون المعجون بالبوتاس الكاوي (KOH)</h3>
+        <div class="grid-2">
+          <div>
+            <label>الزيت أو الشحم الأساسي للمعجون</label>
+            <select id="pasteOil" onchange="calcPaste()">
+              <option value="0.190">زيت الفول السوداني (SAP KOH ~0.190)</option>
+              <option value="0.192">زيت السمسم (SAP KOH ~0.192)</option>
+              <option value="0.199">شحم البقر / الضأن (SAP KOH ~0.199)</option>
+              <option value="0.257">زيت جوز الهند (SAP KOH ~0.257)</option>
+            </select>
+          </div>
+          <div>
+            <label>وزن الزيت/الشحم (جرام)</label>
+            <input type="number" id="pasteOilGrams" value="1000" min="100" step="50" oninput="calcPaste()" />
+          </div>
+        </div>
+        <div id="pasteResult" style="margin-top: 10px;"></div>
+      </div>
+    </section>
+
+    <!-- 3. طرق الصنع والجلسرين -->
+    <section class="panel" id="tab-methods">
+      <div class="card">
+        <h2>استخلاص الجلسرين وتنقية الشحم بخطوات عملية واضحة</h2>
+        <div class="step-card">
+          <h4>1. تنقية الشحم الحيواني (شحم الضأن أو البقر)</h4>
+          <p>يُقطع الشحم قطعاً صغيرة ويُغلى مع قليل من الماء والملح على نار هادئة مع التقليب حتى تذوب الدهون وتطفو الشوائب، ثم يُصفى ويُترك ليبرد ويتجمد فتُزال أي رواسب من الأسفل.</p>
+        </div>
+        <div class="step-card">
+          <h4>2. استخلاص الجلسرين أثناء التصبن بالتمليح (Salting Out)</h4>
+          <p>بعد تمام التصبن الكامل والطبخ الساخن للزيت/الشحم مع الصودا، يُضاف محلول ملح الطعام المشبع تدريجياً مع التقليب؛ فينفصل الصابون كطبقة علوية متماسكة بينما يبقى الجلسرين والماء والملح في السائل السفلي. يُرفع الصابون، ويُصفى السائل السفلي ويُبخّر الماء برفق للحصول على جلسرين خام يُصفى بقطعة قماش نظيفة أو فحم نشط للتنقية.</p>
+        </div>
+        <div class="step-card">
+          <h4>3. خطوات الطريقة النصف ساخنة (50–60°م)</h4>
+          <p>تُذاب الصودا في الماء في مكان جيد التهوية وتُترك لتهدأ حرارتها، وتُسخّن الزيوت/الشحوم حتى 50–60°م، ثم يُضاف محلول الصودا للزيوت مع التقليب حتى الوصول لمرحلة "الأثر" (Trace)، وتُحفظ الحرارة لتمام التصبن ثم تُضاف العطور والألوان عند انخفاض الحرارة قليلاً وتُصب في القوالب.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. السلامة والبدائل -->
+    <section class="panel" id="tab-safety">
+      <div class="card">
+        <h2>إرشادات السلامة والبدائل المحلية</h2>
+        <table>
+          <thead>
+            <tr><th>المادة / المكون</th><th>البديل العملي المتوفر</th><th>ملاحظة الاستخدام</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>زيت جوز الهند (للرغوة)</td><td>سكر + زيت خروع + زيادة طفيفة في التحريك</td><td>السكر يرفع الرغوة السريعة والخروع يثبتها</td></tr>
+            <tr><td>التايلوز (مغلّظ السوائل)</td><td>ملح الطعام تدريجياً أو نشا مطبوخ ومبرّد</td><td>إضافة الملح في السوائل تكون بحذر حتى لا يقل اللزوجة</td></tr>
+            <tr><td>الماء المقطر</td><td>ماء مغلي ومبرد أو ماء نقي منخفض الأملاح</td><td>يقلل تفاعل الأملاح مع الصودا</td></tr>
+          </tbody>
+        </table>
+        <p style="margin-top: 12px;"><strong>تنبيه السلامة:</strong> الصودا الكاوية مادة كاوية خطرة؛ ارتدِ قفازات ونظارة واقية، واسكب الصودا في الماء دائماً (وليس العكس)، وفي حال ملامسة الجلد اغسل فوراً بماء جارٍ وفير لمدة 15 دقيقة.</p>
+      </div>
+    </section>
+
+    <!-- 5. تحويل إلى APK -->
+    <section class="panel" id="tab-apk">
+      <div class="card">
+        <h2>تحويل التطبيق إلى ملف APK للهاتف</h2>
+        <p>يمكنك تحميل ملف التطبيق المستقل <code>index.html</code> وحزمة المشروع أو بناء ملف <code>APK</code> مباشرة عبر Termux أو أداة تغليف WebView على هاتفك أو جهازك:</p>
+        <div class="row">
+          <button class="btn" onclick="downloadStandaloneHtml()">تحميل ملف التطبيق (index.html)</button>
+          <button class="btn secondary" onclick="downloadBuildScript()">تحميل سكربت البناء (build_apk.sh)</button>
+        </div>
+        <div class="card" style="margin-top: 12px; background: #f8faf9;">
+          <h4>خطوات سريعة لبناء APK عبر Termux:</h4>
+          <ol>
+            <li>ثبّت حزم البناء الأساسية: <code>pkg update && pkg install android-tools aapt2 dx zipalign -y</code> أو استخدم بيئة Android SDK / أداة تغليف HTML إلى APK.</li>
+            <li>ضع ملف <code>index.html</code> داخل مجلد <code>app/src/main/assets/index.html</code> في مشروع WebView.</li>
+            <li>قم ببناء الحزمة وتوقيعها (<code>apksigner</code> / <code>zipalign</code>) لينتج ملف <code>soap-calculator.apk</code> جاهز للتثبيت على أندرويد.</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const OILS = [
+      { id: "tallow", name: "شحم البقر / الضأن", cat: "شحوم حيوانية", sap: 0.141, hard: 85, clean: 65, cond: 45, bub: 35 },
+      { id: "coconut", name: "زيت جوز الهند", cat: "زيوت رغوية", sap: 0.183, hard: 79, clean: 90, cond: 40, bub: 95 },
+      { id: "palm", name: "زيت النخيل", cat: "زيوت نباتية", sap: 0.142, hard: 74, clean: 60, cond: 55, bub: 45 },
+      { id: "sesame", name: "زيت السمسم", cat: "زيوت محلية", sap: 0.134, hard: 35, clean: 40, cond: 75, bub: 45 },
+      { id: "peanut", name: "زيت الفول السوداني", cat: "زيوت محلية", sap: 0.136, hard: 40, clean: 45, cond: 72, bub: 40 },
+      { id: "castor", name: "زيت الخروع", cat: "زيوت رغوية", sap: 0.128, hard: 20, clean: 30, cond: 90, bub: 90 },
+      { id: "shea", name: "زبدة الشيا", cat: "زيوت فاخرة", sap: 0.128, hard: 65, clean: 35, cond: 85, bub: 40 },
+      { id: "olive", name: "زيت الزيتون", cat: "زيوت فاخرة", sap: 0.135, hard: 45, clean: 45, cond: 82, bub: 35 }
+    ];
+
+    const ADDONS = [
+      { id: "sugar", name: "سكر (لزيادة الرغوة)", pct: 0.02, bubAdd: 12, hardAdd: 0, condAdd: 0 },
+      { id: "salt", name: "ملح طعام (لزيادة الصلابة)", pct: 0.015, bubAdd: -4, hardAdd: 10, condAdd: 0 },
+      { id: "glycerin", name: "جلسرين (للترطيب والنعومة)", pct: 0.03, bubAdd: 0, hardAdd: -2, condAdd: 12 },
+      { id: "fragrance", name: "زيت عطري مناسب للصابون", pct: 0.025, bubAdd: 0, hardAdd: 0, condAdd: 0 },
+      { id: "soda_ash", name: "بيكربونات الصوديوم / زهرة غسيل", pct: 0.03, bubAdd: 0, hardAdd: 5, condAdd: 0 }
+    ];
+
+    let selectedOils = [{ id: "tallow", grams: 700 }, { id: "coconut", grams: 300 }];
+    let soapType = "bath";
+    let superfatPct = 5;
+
+    // تبويبات التنقل
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    // نوع الصابون
+    document.querySelectorAll(".type-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".type-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        soapType = btn.dataset.type;
+        superfatPct = parseFloat(btn.dataset.sf);
+        recalc();
+      });
+    });
+
+    function renderOilCatalog() {
+      const q = (document.getElementById("oilSearch").value || "").trim().toLowerCase();
+      const el = document.getElementById("oilCatalog");
+      const filtered = OILS.filter(o => o.name.toLowerCase().includes(q) || o.cat.toLowerCase().includes(q));
+      el.innerHTML = filtered.map(o => `
+        <div class="oil-item" onclick="addOil('${o.id}')">
+          <strong>${o.name}</strong>
+          <small>${o.cat} • SAP: ${o.sap}</small>
+        </div>
+      `).join("");
+    }
+
+    function addOil(id) {
+      const existing = selectedOils.find(item => item.id === id);
+      if (existing) {
+        existing.grams += 100;
+      } else {
+        selectedOils.push({ id, grams: 200 });
+      }
+      renderSelectedOils();
+      recalc();
+    }
+
+    function removeOil(idx) {
+      selectedOils.splice(idx, 1);
+      renderSelectedOils();
+      recalc();
+    }
+
+    function updateOilGrams(idx, val) {
+      selectedOils[idx].grams = Math.max(0, parseFloat(val) || 0);
+      recalc();
+    }
+
+    function renderSelectedOils() {
+      const container = document.getElementById("selectedOilsContainer");
+      if (!selectedOils.length) {
+        container.innerHTML = "<p>لم يتم اختيار أي زيت أو شحم بعد. اضغط على أي بطاقة بالأعلى لإضافتها.</p>";
+        return;
+      }
+      container.innerHTML = selectedOils.map((item, idx) => {
+        const oil = OILS.find(o => o.id === item.id);
+        return `
+          <div class="row">
+            <span style="min-width: 170px; font-weight: 600;">${oil.name}</span>
+            <input type="number" value="${item.grams}" min="0" step="10" oninput="updateOilGrams(${idx}, this.value)" />
+            <span style="font-size: 0.85rem;">جرام</span>
+            <button type="button" class="btn danger" onclick="removeOil(${idx})">حذف</button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderAddons() {
+      const el = document.getElementById("addonsContainer");
+      el.innerHTML = ADDONS.map(a => `
+        <label class="addon-card">
+          <input type="checkbox" class="addon-chk" data-id="${a.id}" onchange="recalc()" />
+          <div>
+            <div>${a.name}</div>
+            <small id="addon_w_${a.id}" style="color: var(--primary-dark); font-weight: 700;">0.0 جم</small>
+          </div>
+        </label>
+      `).join("");
+    }
+
+    function recalc() {
+      let totalOil = 0;
+      let rawNaoh = 0;
+      let wHard = 0, wClean = 0, wCond = 0, wBub = 0;
+
+      selectedOils.forEach(item => {
+        const oil = OILS.find(o => o.id === item.id);
+        if (!oil || item.grams <= 0) return;
+        totalOil += item.grams;
+        rawNaoh += item.grams * oil.sap;
+        wHard += item.grams * oil.hard;
+        wClean += item.grams * oil.clean;
+        wCond += item.grams * oil.cond;
+        wBub += item.grams * oil.bub;
+      });
+
+      const purity = parseFloat(document.getElementById("puritySelect").value) || 0.99;
+      const waterRatio = parseFloat(document.getElementById("waterRatio").value) || 2.5;
+
+      const sfFactor = 1 - (superfatPct / 100);
+      const finalNaoh = totalOil > 0 ? (rawNaoh * sfFactor) / purity : 0;
+      const waterGrams = finalNaoh * waterRatio;
+
+      document.getElementById("totalOilGrams").textContent = `${Math.round(totalOil)} جم`;
+      document.getElementById("naohGrams").textContent = `${finalNaoh.toFixed(1)} جم`;
+      document.getElementById("waterGrams").textContent = `${waterGrams.toFixed(1)} جم`;
+
+      if (soapType === "bath") {
+        document.getElementById("tempInfo").textContent = "50–58°م";
+        document.getElementById("timeInfo").textContent = "45–60 دقيقة";
+      } else if (soapType === "laundry") {
+        document.getElementById("tempInfo").textContent = "55–65°م";
+        document.getElementById("timeInfo").textContent = "50–70 دقيقة";
+      } else {
+        document.getElementById("tempInfo").textContent = "55–65°م";
+        document.getElementById("timeInfo").textContent = "45–60 دقيقة";
+      }
+
+      let bubBonus = 0, hardBonus = 0, condBonus = 0;
+      document.querySelectorAll(".addon-chk").forEach(chk => {
+        const addon = ADDONS.find(x => x.id === chk.dataset.id);
+        const grams = chk.checked ? totalOil * addon.pct : 0;
+        document.getElementById("addon_w_" + addon.id).textContent = `${grams.toFixed(1)} جم`;
+        if (chk.checked) {
+          bubBonus += addon.bubAdd;
+          hardBonus += addon.hardAdd;
+          condBonus += addon.condAdd;
+        }
+      });
+
+      const hard = totalOil ? Math.min(100, Math.max(0, Math.round(wHard / totalOil + hardBonus))) : 0;
+      const clean = totalOil ? Math.min(100, Math.max(0, Math.round(wClean / totalOil))) : 0;
+      const cond = totalOil ? Math.min(100, Math.max(0, Math.round(wCond / totalOil + condBonus))) : 0;
+      const bub = totalOil ? Math.min(100, Math.max(0, Math.round(wBub / totalOil + bubBonus))) : 0;
+
+      const score = Math.round((hard + clean + cond + bub) / 4);
+      let badgeClass = "warn", msg = "⚠️ الصابون مقبول ويحتاج لموازنة إضافية بين الصلابة والترطيب والرغوة.";
+      if (totalOil === 0) {
+        badgeClass = "bad";
+        msg = "⚠️ أدخل وزن زيت أو شحم واحد على الأقل لحساب الصودا والماء.";
+      } else if (superfatPct < 0 && cond > 65) {
+        badgeClass = "bad";
+        msg = "⚠️ تحذير: صابون الأواني يفضل أن تكون فيه الزيوت المرطبة أقل حتى لا يضعف قطع الدهون.";
+      } else if (score >= 65) {
+        badgeClass = "ok";
+        msg = `🌟 تبشير: تركيبة ممتازة ومتوازنة (مؤشر الجودة ${score}/100) — صلابة ${hard}%، تنظيف ${clean}%، ترطيب ${cond}%، رغوة ${bub}%.`;
+      } else {
+        badgeClass = "warn";
+        msg = `⚠️ تنبيه: مؤشر الجودة ${score}/100 — صلابة ${hard}%، تنظيف ${clean}%، ترطيب ${cond}%، رغوة ${bub}%. يُنصح بتعديل نسب الزيوت أو الإضافات.`;
+      }
+
+      document.getElementById("qualityReport").innerHTML = `<div class="badge ${badgeClass}">${msg}</div>`;
+
+      // التكلفة والتسعير
+      const oilPriceKg = parseFloat(document.getElementById("oilPriceKg").value) || 0;
+      const naohPriceKg = parseFloat(document.getElementById("naohPriceKg").value) || 0;
+      const addonsCost = parseFloat(document.getElementById("addonsCost").value) || 0;
+      const profitMargin = parseFloat(document.getElementById("profitMargin").value) || 0;
+
+      const batchCost = (totalOil / 1000) * oilPriceKg + (finalNaoh / 1000) * naohPriceKg + addonsCost;
+      const estPieces = Math.max(1, Math.round((totalOil + finalNaoh + waterGrams) / 100));
+      const unitCost = batchCost / estPieces;
+      const suggestedPrice = unitCost * (1 + profitMargin / 100);
+
+      document.getElementById("costBox").innerHTML = `
+        <div class="kpi"><div class="val">${batchCost.toFixed(0)}</div><div class="lbl">تكلفة الدفعة الكلية</div></div>
+        <div class="kpi"><div class="val">${estPieces} قطعة</div><div class="lbl">العدد التقريبي (~100 جم)</div></div>
+        <div class="kpi"><div class="val">${unitCost.toFixed(1)}</div><div class="lbl">تكلفة القطعة الواحدة</div></div>
+        <div class="kpi"><div class="val">${suggestedPrice.toFixed(1)}</div><div class="lbl">سعر البيع المقترح</div></div>
+      `;
+    }
+
+    function saveBatch() {
+      const name = (document.getElementById("batchName").value || "").trim() || ("دفعة " + new Date().toLocaleDateString("ar"));
+      const totalOil = parseFloat(document.getElementById("totalOilGrams").textContent) || 0;
+      if (!totalOil) return;
+      const batches = JSON.parse(localStorage.getItem("soap_batches_v1") || "[]");
+      batches.unshift({ name, totalOil, date: new Date().toISOString(), cureDays: soapType === "bath" ? 28 : 14 });
+      localStorage.setItem("soap_batches_v1", JSON.stringify(batches.slice(0, 15)));
+      document.getElementById("batchName").value = "";
+      renderBatches();
+    }
+
+    function renderBatches() {
+      const batches = JSON.parse(localStorage.getItem("soap_batches_v1") || "[]");
+      const el = document.getElementById("batchesList");
+      if (!batches.length) {
+        el.innerHTML = "<p style='color: var(--muted); font-size: 0.88rem;'>لا توجد دفعات محفوظة بعد.</p>";
+        return;
+      }
+      const now = Date.now();
+      el.innerHTML = batches.map(b => {
+        const elapsedDays = Math.floor((now - new Date(b.date).getTime()) / 86400000);
+        const rem = Math.max(0, b.cureDays - elapsedDays);
+        return `<div class="oil-item" style="cursor: default; margin-bottom: 6px;">
+          <strong>${b.name} (${b.totalOil} جم زيوت)</strong>
+          <small>مضى ${elapsedDays} يوم • المتبقي للنضج: ${rem} يوم من أصل ${b.cureDays} يوم</small>
+        </div>`;
+      }).join("");
+    }
+
+    function calcDishLiquid() {
+      const liters = Math.max(1, parseFloat(document.getElementById("dishLiters").value) || 1);
+      const level = document.getElementById("dishLevel").value;
+      const mult = level === "economy" ? 0.75 : level === "super" ? 1.4 : 1.0;
+      const sulfonic = (liters * 110 * mult).toFixed(0);
+      const soda = ( sulfonic * 0.135 ).toFixed(0);
+      const texapon = (liters * 45 * mult).toFixed(0);
+      const tylose = (liters * 5 * mult).toFixed(0);
+      document.getElementById("dishResult").innerHTML = `
+        <div class="kpi-box">
+          <div class="kpi"><div class="val">${sulfonic} جم</div><div class="lbl">حمض السلفونيك</div></div>
+          <div class="kpi"><div class="val">${soda} جم</div><div class="lbl">صودا للمعادلة (pH ~7)</div></div>
+          <div class="kpi"><div class="val">${texapon} جم</div><div class="lbl">تكسابون للرغوة</div></div>
+          <div class="kpi"><div class="val">${tylose} جم</div><div class="lbl">تايلوز للتكثيف</div></div>
+        </div>`;
+    }
+
+    function calcPaste() {
+      const sapKoh = parseFloat(document.getElementById("pasteOil").value) || 0.19;
+      const grams = Math.max(0, parseFloat(document.getElementById("pasteOilGrams").value) || 0);
+      const koh = grams * sapKoh * 0.95;
+      const water = koh * 3.0;
+      document.getElementById("pasteResult").innerHTML = `
+        <div class="kpi-box">
+          <div class="kpi"><div class="val">${koh.toFixed(1)} جم</div><div class="lbl">بوتاس كاوي (KOH)</div></div>
+          <div class="kpi"><div class="val">${water.toFixed(1)} جم</div><div class="lbl">الماء اللازم</div></div>
+        </div>`;
+    }
+
+    function downloadFile(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function downloadStandaloneHtml() {
+      downloadFile("index.html", "<!DOCTYPE html>\n" + document.documentElement.outerHTML, "text/html;charset=utf-8");
+    }
+
+    function downloadBuildScript() {
+      const sh = `#!/usr/bin/env bash
+set -e
+mkdir -p soap_apk_project/app/src/main/assets
+cp index.html soap_apk_project/app/src/main/assets/index.html
+echo "تم تجهيز ملف التطبيق داخل soap_apk_project/app/src/main/assets/index.html"
+echo "استخدم Android SDK / build-tools أو أداة تغليف WebView لبناء وتوقيع ملف APK."
+`;
+      downloadFile("build_apk.sh", sh, "text/x-sh;charset=utf-8");
+    }
+
+    renderOilCatalog();
+    renderSelectedOils();
+    renderAddons();
+    recalc();
+    renderBatches();
+    calcDishLiquid();
+    calcPaste();
+  </script>
+</body>
+</html>
