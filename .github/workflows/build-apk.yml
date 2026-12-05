@@ -12,84 +12,39 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
       - name: Install Android SDK packages
         run: |
-export ANDROID_HOME=/usr/local/lib/android/sdk
-export ANDROID_SDK_ROOT=$ANDROID_HOME
-SDKMANAGER=$(find /usr/local/lib/android/sdk -name sdkmanager 2>/dev/null | head -n 1)
-if [ -z "$SDKMANAGER" ]; then
-  mkdir -p "$ANDROID_HOME/cmdline-tools"
-  curl -sSL https://dl.google.com/android/repository/commandlinetools-linux-12266719_latest.zip -o /tmp/cmdtools.zip
-  unzip -q /tmp/cmdtools.zip -d "$ANDROID_HOME/cmdline-tools"
-  mv "$ANDROID_HOME/cmdline-tools/cmdline-tools" "$ANDROID_HOME/cmdline-tools/latest"
-  SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
-fi
-yes | "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --licenses >/dev/null 2>&1 || true
-"$SDKMANAGER" --sdk_root="$ANDROID_HOME" "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+          export ANDROID_HOME=/usr/local/lib/android/sdk
+          export ANDROID_SDK_ROOT=$ANDROID_HOME
+          SDKMANAGER=$(find "$ANDROID_HOME" -name sdkmanager 2>/dev/null | head -n 1)
+          if [ -z "$SDKMANAGER" ]; then
+            mkdir -p "$ANDROID_HOME/cmdline-tools"
+            curl -sSL https://dl.google.com/android/repository/commandlinetools-linux-12266719_latest.zip -o /tmp/cmdtools.zip
+            unzip -q /tmp/cmdtools.zip -d "$ANDROID_HOME/cmdline-tools"
+            mv "$ANDROID_HOME/cmdline-tools/cmdline-tools" "$ANDROID_HOME/cmdline-tools/latest"
+            SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          fi
+          yes | "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --licenses >/dev/null 2>&1 || true
+          "$SDKMANAGER" --sdk_root="$ANDROID_HOME" "platform-tools" "platforms;android-34" "build-tools;34.0.0"
 
-      - name: Prepare Gradle Wrapper
+      - name: Ensure Gradle Wrapper
         run: |
-mkdir -p gradle/wrapper
-if command -v gradle >/dev/null 2>&1; then
-  gradle wrapper --gradle-version 8.4 --distribution-type bin
-else
-  cat << 'PROPS' > gradle/wrapper/gradle-wrapper.properties
-distributionBase=GRADLE_USER_HOME
-distributionPath=wrapper/dists
-distributionUrl=https\://services.gradle.org/distributions/gradle-8.4-bin.zip
-zipStoreBase=GRADLE_USER_HOME
-zipStorePath=wrapper/dists
-PROPS
-  cat << 'WRAP' > gradlew
-#!/usr/bin/env sh
-exec java -jar "$(dirname "$0")/gradle/wrapper/gradle-wrapper.jar" "$@"
-WRAP
-  mkdir -p /tmp/gw-src/org/gradle/wrapper
-  cat << 'JAVA' > /tmp/gw-src/org/gradle/wrapper/GradleWrapperMain.java
-package org.gradle.wrapper;
-import java.io.*;
-import java.net.URL;
-import java.nio.file.*;
-import java.util.*;
-import java.util.zip.ZipInputStream;
-import java.util.zip.ZipEntry;
-public class GradleWrapperMain {
-  public static void main(String[] args) throws Exception {
-    Path home = Path.of(System.getProperty("user.home"), ".gradle", "wrapper", "dists", "gradle-8.4-bin");
-    Files.createDirectories(home);
-    Path zip = home.resolve("gradle-8.4-bin.zip");
-    if (!Files.exists(zip)) {
-      try (InputStream in = new URL("https://services.gradle.org/distributions/gradle-8.4-bin.zip").openStream()) {
-        Files.copy(in, zip, StandardCopyOption.REPLACE_EXISTING);
-      }
-    }
-    Path distDir = home.resolve("extracted");
-    if (!Files.exists(distDir)) {
-      try (ZipInputStream zis = new ZipInputStream(Files.newInputStream(zip))) {
-        ZipEntry entry;
-        while ((entry = zis.getNextEntry()) != null) {
-          Path out = distDir.resolve(entry.getName());
-          if (entry.isDirectory()) Files.createDirectories(out);
-          else {
-            Files.createDirectories(out.getParent());
-            Files.copy(zis, out, StandardCopyOption.REPLACE_EXISTING);
-          }
-        }
-      }
-    }
-    List<URL> urls = new ArrayList<>();
-    try (var stream = Files.walk(distDir)) {
-      stream.filter(p -> p.toString().endsWith(".jar")).forEach(p -> {
-        try { urls.add(p.toUri().toURL()); } catch (Exception ignored) {}
-      });
-    }
-    URLClassLoader cl = new URLClassLoader(urls.toArray(new URL[0]), ClassLoader.getSystemClassLoader());
-    Class<?> mainClass = cl.loadClass("org.gradle.launcher.GradleMain");
-    mainClass.getMethod("main", String[].class).invoke(null, (Object) args);
-  }
-}
-JAVA
-  javac -d /tmp/gw-classes /tmp/gw-src/org/gradle/wrapper/GradleWrapperMain.java
-  jar cfe gradle/wrapper/gradle-wrapper.jar org.gradle.wrapper.GradleWrapperMain -C /tmp/gw-classes .
-fi
-chmod +x gradlew
+          if [ ! -f ./gradlew ]; then
+            gradle wrapper --gradle-version 8.4 --distribution-type bin
+          fi
+          chmod +x ./gradlew
+
+      - name: Build Debug APK
+        run: |
+          export ANDROID_HOME=/usr/local/lib/android/sdk
+          export ANDROID_SDK_ROOT=$ANDROID_HOME
+          ./gradlew assembleDebug --stacktrace
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: soap-calculator-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
